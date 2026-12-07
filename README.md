@@ -1,198 +1,199 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img alt="release-digest four-stage pipeline banner showing Fetch, Rank, Render, and Deliver" src="assets/hero-light.svg" width="840">
+</picture>
+
 # release-digest
 
-A monthly email digest of upcoming **games, movies, TV and anime** — sourced from
-[RAWG](https://rawg.io/apidocs) and [TMDB](https://www.themoviedb.org/), ranked by each
-API's own popularity signal, with posters embedded so they display without a
-"load remote images" prompt.
+**release-digest fetches upcoming games, movies, TV, and anime each month from RAWG and TMDB, ranks titles per category, renders an inline-styled HTML digest, and emails it over Gmail SMTP with embedded posters. It targets self-hosters who want reliable monthly digests without databases or inbound ports.**
 
-<p align="center">
-  <img src="docs/screenshot.png" alt="The digest email: a Games section of two-column cards, each with a poster thumbnail, release date, platforms and a short synopsis, with the highest-popularity title badged Top Pick" width="680">
-</p>
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Publish container image](https://img.shields.io/github/actions/workflow/status/devttyac/release-digest/docker-publish.yml?branch=main)](.github/workflows/docker-publish.yml)
+[![Container: GHCR](https://img.shields.io/badge/ghcr.io-release--digest-blue.svg)](https://github.com/devttyac/release-digest/pkgs/container/release-digest)
+[![Quick Start](https://img.shields.io/badge/docs-quick%20start-brightgreen.svg)](#quick-start)
 
-No inbound port, no database. The container runs in either of two modes:
+[Demo](#above-the-fold-demo) · [Quick Start](#quick-start) · [Architecture](#architecture) · [Deployment](deploy/README.md) · [Contributing](#contributing)
 
-| Mode | Behaviour | Suits |
+</div>
+
+---
+
+## Above-the-Fold Demo
+
+![Offline terminal walkthrough rendering a sample digest into inline-styled HTML with render_digest.py](assets/demo.gif)
+
+> Caption: Running `render_digest.py` offline against a sample JSON payload to produce inline-styled, email-safe HTML without API keys or network calls.
+
+---
+
+## Why release-digest?
+
+Email clients routinely strip `<style>` blocks, collapse flexbox layouts, invert dark-theme text onto white backgrounds, and block remote poster URLs by default. `release-digest` prevents these failures by rendering light-theme, inline-styled HTML tables and embedding allowlisted CDN posters directly as inline `cid:` attachments. You can run it as a long-lived monthly scheduler container or as a one-shot job under systemd or cron with no external database and no exposed ports.
+
+---
+
+## Key Features
+
+| Feature | What It Does | Why It Matters |
 |---|---|---|
-| `scheduler` *(default)* | Stays up, fires the digest once a month | Docker Compose, Dockge, Portainer — anything expecting a service to stay running |
-| `once` | Runs the digest immediately and exits | systemd timers, cron, manual runs |
+| **Multi-Source Aggregation** | Queries RAWG (`/api/games`) for games and TMDB (`/3/discover/movie`, `/3/discover/tv`) for theatrical movies, TV, and Japanese-language anime (`genre 16`, `ja`). | Consolidates four release calendars into a single monthly briefing without duplicate anime entries in Movies or TV. |
+| **Deterministic Data Hygiene** | Clips TMDB dates locally to the target month, collapses near-duplicate titles, filters `hentai` via runtime keyword lookup, and preserves the category **Top Pick** within a 10-card cap. | Eliminates cross-month leakage, redundant regional listings, and truncated API error payloads disguised as empty months. |
+| **Email-Safe HTML Rendering** | Generates two-column equal-height `<table>` cards using inline CSS, `bgcolor` attributes, light `#f6f5fa` / `#ffffff` surfaces, and `105`-character word-boundary blurbs. | Displays cleanly in strict webmail sanitizers such as Proton Mail without `<style>` support or ragged card rows. |
+| **Allowlisted `cid:` Embedding** | Fetches `w185` TMDB and `420`-wide RAWG posters over HTTPS only from `image.tmdb.org` and `media.rawg.io`, sniffs magic bytes, enforces `2 MB` / `20 MB` caps, and attaches inline MIME parts. | Bypasses remote-image blocking in mail clients while blocking SSRF redirects and non-image responses. |
+| **Crash-Safe Monthly Scheduler** | Seeds `/state/last-run` on first boot without sending, polls hourly, catches up missed months, kills hung runs after `1800s`, and pings Uptime Kuma push monitors. | Prevents duplicate emails after container restarts while keeping failed sends visible instead of clearing monitor alerts. |
 
-## What it does
+---
 
-1. **Fetch** — pulls the target month's releases from RAWG (games) and TMDB (movies, TV
-   and anime).
-2. **Rank** — sorts each category latest-first by release date, badges each card with its
-   popularity rank within that category, and flags the top one as **Top Pick**.
-3. **Render** — builds an email-safe HTML digest.
-4. **Send** — emails it over Gmail SMTP with every poster embedded as an inline attachment.
+## Quick Start
 
-## Quick start
-
-A prebuilt image is published to `ghcr.io/devttyac/release-digest:latest`, so there's
-nothing to compile.
+Deploy the prebuilt `ghcr.io/devttyac/release-digest:latest` image in three steps:
 
 ```bash
+# 1. Clone and configure credentials (.env is gitignored; use bare values without quotes)
 git clone https://github.com/devttyac/release-digest.git
 cd release-digest
-cp .env.example .env && nano .env     # five values
-chmod 600 .env
+cp .env.example .env && chmod 600 .env
 ```
 
 ```bash
-# Single run. `once` matters — without it you get the scheduler, which idles.
-docker run --rm --env-file .env ghcr.io/devttyac/release-digest:latest once
-
-# Same, but builds the message without sending.
+# 2. Verify end-to-end fetch, render, and attachment sizing without sending email
 docker run --rm --env-file .env -e DRY_RUN=1 ghcr.io/devttyac/release-digest:latest once
 ```
 
-To run it on a schedule instead, see [deploy/README.md](deploy/README.md).
-
-Without Docker:
-
 ```bash
-python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
-./.venv/bin/python fetch_releases.py          # -> /tmp/release-digest-data.json
-./.venv/bin/python send_digest.py --dry-run
+# 3. Execute a live one-shot send, or launch the monthly scheduler via Docker Compose
+docker run --rm --env-file .env ghcr.io/devttyac/release-digest:latest once
 ```
 
-## Configuration
+Expected dry-run output format:
 
-All configuration lives in `.env` (see [.env.example](.env.example)): a TMDB key, a RAWG
-key, a Gmail address, a Gmail **App Password**, and a recipient. Nothing is read from
-command-line arguments, so credentials never land in shell history.
-
-`DIGEST_RECIPIENT` takes one address or a comma-separated list. An entry that can't be
-parsed is reported and skipped rather than silently dropped, so one typo can't quietly
-stop a recipient receiving the digest.
-
-The TMDB value must be the **API Key (v3 auth)** — 32 hex characters — not the longer
-"API Read Access Token" shown beneath it, which is for a different auth scheme and fails
-with `Invalid API key`.
-
-Runtime knobs (`DIGEST_MONTH`, `ARCHIVE_DIR`, `DRY_RUN`, `TZ`, `RUN_DAY`, `RUN_HOUR`,
-`RUN_MINUTE`, `RUN_ON_START`, `STATE_FILE`) are documented in
-[deploy/README.md](deploy/README.md).
-
-## Scheduling
-
-[compose.yaml](compose.yaml) runs the scheduler as a service — the simplest option, and
-what a stack manager expects. [deploy/](deploy/) additionally ships a systemd service +
-timer and a crontab line for driving `once` mode externally.
-
-The scheduler keeps a small state file recording the month it last sent. That gives it
-these properties:
-
-- **No resend** after a container restart.
-- **Catch-up** — if the host was down on the 1st and returns on the 5th, that month still
-  goes out.
-- **Catch-up sends the current month, not a missed one.** Down for all of October and back
-  on 5 November, you get November's digest and October is skipped. A digest of a month
-  that has already happened is less useful than the current one, so it doesn't backfill.
-- **No send on first boot** — it seeds state and waits for the next month, so deploying
-  never fires an unexpected email. `RUN_ON_START=1` overrides this for a test.
-
-It refuses to start if the state directory isn't writable, rather than running without
-those guarantees. It re-checks at least hourly instead of sleeping straight to the target,
-so a suspended host or a clock jump can't overshoot the window, and caps each run at 30
-minutes — a wedged run is killed and retried rather than blocking forever behind a
-container that still looks healthy.
-
-## Design notes
-
-Most of these exist because something actually went wrong without them. Worth knowing
-before "simplifying" any of them.
-
-### Email rendering
-
-- **No `<style>` block.** Every style is inlined per element. Proton Mail strips `<style>`
-  entirely, which silently flattens the whole design to unstyled HTML.
-- **Light theme, not dark.** Clients routinely drop `background` on `body` and containers
-  but keep text colors. A dark design degrades to near-white text on white; a light one
-  stays readable no matter what the sanitizer removes.
-- **Tables, not CSS Grid or flexbox**, for multi-column layout — and each card *is* a table
-  cell rather than a table nested inside one. Cells in a row are always equal height, so
-  two cards side by side match; a nested table only takes its content height, leaving a
-  short card floating above a gap.
-- **Posters sit beside the text, not as banners.** A blocked or missing image then leaves a
-  small gap instead of a large hole.
-- **Posters embedded as inline `cid:` attachments.** Remote images are blocked by default
-  in most clients, because loading them reveals that the reader opened the message.
-  Embedding removes the external fetch, so there's nothing left to block.
-- **Small CDN image variants** (`w185` for TMDB, `/media/resize/420/-/` for RAWG). The
-  originals pushed a single email to 6.8MB; these bring it to roughly 1MB.
-- **Descriptions are clamped to ~105 characters** so card heights stay in a narrow band.
-  Uneven lengths were the main cause of ragged rows.
-- **Empty sections are left out** rather than printed as "no releases" — a month with no
-  anime is normal, and an empty block reads as a fault.
-
-### Data correctness
-
-- **The month comes from the clock; the state file only decides *whether* to send.** On
-  1 October the fetch asks for October's window because that's today's month, while the
-  stored `2026-09` is what triggers the send. The heading, subject line and archive
-  filenames all derive from the fetched window, so the label can't disagree with the
-  content.
-- **Results are re-clipped to the month locally.** TMDB's `primary_release_date` filter
-  matches a title's *global* primary date, which can differ from the regional date the
-  response shows — without the local check, October films leaked into September.
-- **Near-duplicates are collapsed.** RAWG sometimes lists one game twice under slightly
-  different names for different platform or regional entries.
-- **An API error is not an empty month.** TMDB answers a bad key with HTTP 200 and
-  `success:false`. Treating that as "no results" would make an expired key look exactly
-  like a quiet month.
-- **Top Pick is chosen before the per-section cap**, then guaranteed a slot. Capping by date
-  first could otherwise drop the one title the ranking exists to surface.
-- **Descriptions fall back rather than go blank.** RAWG's `description_raw` is often empty
-  when the site shows an About section — the text is in the HTML `description` field, which
-  gets stripped. TMDB's English overview is often empty for foreign-language titles, so
-  translations are tried next: English, then the original language, then any.
-- **Truncation never splits on `. `** — abbreviations like "U.S." and "Dr." produced
-  fragments such as "When a U.S". It cuts at a word boundary instead.
-- **Anime is matched by genre 16 + Japanese original language**, ANDed, so live-action
-  Japanese titles can't match. That trades false negatives for precision: anime that
-  isn't Japanese-language (co-productions, English-original anime-style shows) is missed
-  here, though it still reaches the digest via Movies or TV. Anime needs its own section
-  because it loses on TMDB's global popularity score against mainstream releases, and the
-  Movies query's US-theatrical filter would exclude most anime films outright.
-- **Explicit titles are excluded** via `include_adult=false` plus TMDB's `hentai` keyword,
-  looked up at runtime. `ecchi` is deliberately *not* blocked — it denotes fanservice
-  rather than explicit content and is applied to plenty of mainstream titles, so blocking
-  it would remove legitimate releases invisibly.
-- **Popularity shows as a rank, not a raw score.** RAWG's `added` is a count of users who
-  added the game; TMDB's `popularity` is an opaque float that changes daily. Printing both
-  would invite a comparison that means nothing — a game at 4,981 against a film at 230 is
-  not 20x more popular. A per-category rank is comparable and answers the question a
-  reader actually has, given the cards are ordered by date rather than by popularity.
-
-### Security
-
-- **Image fetches are host-allowlisted** to the two CDNs over HTTPS. The URLs come from
-  third-party API responses, which are untrusted input — an allowlist keeps a crafted
-  entry from turning the sender into an SSRF vector.
-- **Upstream ids are coerced to integers** before going into request paths, so API data
-  can't reshape the request target.
-- **Image type is sniffed from magic bytes**, not the `Content-Type` header. TMDB sometimes
-  omits the header, which would drop valid posters, and sniffing also stops a non-image
-  response being attached as though it were one.
-
-## Layout
-
-```
-fetch_releases.py   fetch -> clip to month -> dedupe -> rank        -> JSON
-render_digest.py    JSON -> email-safe HTML (inline styles, tables)
-send_digest.py      render, embed posters as cid: parts, send via SMTP
-scheduler.py        long-running mode: fires monthly, tracks what it sent
-entrypoint.sh       dispatches `scheduler` (default) or `once`
-compose.yaml        the scheduler as a service, for a stack manager
-Dockerfile          the image both modes run from
-deploy/             systemd units, cron line, deployment guide
+```text
+==> fetch
+Wrote /tmp/release-digest-data.json — games=<N> movies=<N> tv=<N> anime=<N>
+==> send
+Embedded <N> images (<bytes> bytes)
+DRY RUN — would send to 1 recipient(s): you@example.com, <total-bytes> bytes total
 ```
 
-Each stage runs independently, which is what makes it debuggable: run
-`fetch_releases.py` alone to inspect the JSON, `render_digest.py` to get the HTML
-without sending, or `send_digest.py --dry-run` to build the entire message and
-report its size while sending nothing.
+To run locally without Docker, create a virtual environment (`python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt`) and execute `./.venv/bin/python fetch_releases.py` followed by `./.venv/bin/python send_digest.py --dry-run`. To regenerate the terminal recording above using [VHS](https://github.com/charmbracelet/vhs), run `vhs assets/demo.tape` from the repository root. For Docker Compose, Dockge, systemd timer, and crontab instructions, read [deploy/README.md](deploy/README.md).
+
+---
+
+## Architecture
+
+```mermaid
+graph LR
+  accDescr: Monthly digest pipeline triggered by scheduler or one-shot mode, fetching releases from RAWG and TMDB, rendering inline HTML, embedding allowlisted CDN posters, and sending via Gmail SMTP.
+  Entry["entrypoint.sh"] --> Fetch["fetch_releases.py"]
+  APIs["RAWG + TMDB APIs"] --> Fetch
+  Fetch --> Render["render_digest.py"]
+  Fetch --> Send["send_digest.py"]
+  Render --> Send
+  CDNs["Allowlisted Image CDNs"] --> Send
+  Send --> SMTP["Gmail SMTP STARTTLS"]
+  Send --> Archive["HTML / JSON Archive"]
+```
+
+*Diagram caption: Execution flows from `entrypoint.sh` through independent fetch, render, and send stages, with optional HTML and JSON archiving.*
+
+1. **Dispatch (`entrypoint.sh` and `scheduler.py`):** Defaults to `scheduler` mode for Docker Compose and Dockge, or accepts `once` for systemd timers, cron, and manual invocations. Before entering the hourly loop, `scheduler.py` probes `STATE_FILE` writability and exits if the volume is read-only.
+2. **Fetch and Rank (`fetch_releases.py`):** Queries RAWG and TMDB for the target `YYYY-MM` window, validates JSON responses for HTTP-200 API error payloads, clips release dates locally, deduplicates near-identical names, ranks up to 10 items per category while guaranteeing the top popularity item a slot, and enriches synopses only for retained cards.
+3. **Render (`render_digest.py`):** Reads the JSON payload and builds a light-theme email layout using pure Python standard library modules. Empty categories are omitted rather than printed as empty placeholders.
+4. **Embed and Send (`send_digest.py`):** Validates comma-separated recipients, downloads posters from allowlisted hosts with magic-byte verification (`jpeg`, `png`, `gif`, `webp`), attaches them as inline `cid:` MIME parts, optionally writes remote-URL HTML and JSON archives, and delivers via `smtp.gmail.com:587` unless `--dry-run` is set.
+
+<details>
+<summary>Configuration: environment variables, CLI flags, and repository layout</summary>
+
+### Environment Variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TMDB_API_KEY` | Required | TMDB API Key (v3 auth, 32 hex characters — not the Read Access Token). |
+| `RAWG_API_KEY` | Required | RAWG API key from `rawg.io/apidocs`. |
+| `GMAIL_ADDRESS` | Required | Sending Gmail address for SMTP login and `From` header. |
+| `GMAIL_APP_PASSWORD` | Required | Google App Password (spaces are stripped automatically). |
+| `DIGEST_RECIPIENT` | Required | One email address or a comma-separated list; malformed entries are warned and skipped. |
+| `DIGEST_MONTH` | Current month | Override target month using `YYYY-MM` format in `once` mode. |
+| `ARCHIVE_DIR` | Unset | Directory where `release-digest-YYYY-MM.html` (remote image URLs) and `.json` are saved. |
+| `DRY_RUN` | Unset | Any non-empty value builds the MIME message and logs byte size without sending SMTP mail. |
+| `TZ` | `Etc/UTC` | Container timezone controlling local wall-clock scheduling (`Asia/Singapore` in `compose.yaml`). |
+| `RUN_DAY` / `RUN_HOUR` / `RUN_MINUTE` | `1` / `8` / `0` | Monthly trigger day and time in `scheduler.py` (clamped to month length). |
+| `RUN_ON_START` | Unset | Non-empty value triggers an immediate send on startup instead of seeding state only. |
+| `STATE_FILE` | `/state/last-run` | Durable file storing the last sent `YYYY-MM` month. |
+| `ENTRYPOINT_PATH` | `./entrypoint.sh` | Path invoked by `scheduler.py` when launching a `once` run. |
+| `UPTIME_KUMA_PUSH_URL` | Unset | Optional push-monitor URL receiving `up` / `down` status updates and hourly heartbeats. |
+
+### CLI Usage
+
+| Script / File | Arguments & Flags | Role |
+|---|---|---|
+| `entrypoint.sh` | `[scheduler \| once]` | Container entrypoint; defaults to `scheduler`, exits `64` on unknown mode. |
+| `fetch_releases.py` | `[YYYY-MM] [--out PATH]` | Fetches and ranks releases to JSON (default `/tmp/release-digest-data.json`). |
+| `render_digest.py` | `[json_path] [--out PATH]` | Renders email-safe HTML offline using Python stdlib (default `/tmp/release-digest-email.html`). |
+| `send_digest.py` | `[json_path] [--to ADDRESS] [--subject-suffix TEXT] [--dry-run] [--archive-dir DIR]` | Downloads allowlisted posters, embeds `cid:` parts, archives outputs, and sends via SMTP. |
+| `scheduler.py` | Environment-configured | Long-running loop checking state hourly with a `1800s` child timeout. |
+| `compose.yaml` | — | Compose stack mounting `./state:/state` and `./archive:/archive`. |
+| `deploy/` | — | Host deployment guide, systemd `.service` + `.timer` units, and crontab example. |
+
+</details>
+
+<details>
+<summary>Engineering safeguards: email rendering, data rules, and SSRF protection</summary>
+
+- **Zero `<style>` dependencies:** Inline styles and `bgcolor` attributes ensure cards stay legible when clients strip stylesheets or background colors.
+- **Equal-height table cards:** Each card is rendered directly as a `<td>` cell (`width="50%"`) inside a presentation table rather than a nested table, preventing floating gaps next to taller adjacent cards.
+- **Integer-coerced upstream IDs:** `enrich_tmdb_overviews` and `enrich_game_descriptions` coerce upstream IDs via `int(...)` before constructing detail request URLs.
+- **Host-allowlisted image fetching:** `is_allowed_image_url` restricts poster downloads strictly to `https://image.tmdb.org` and `https://media.rawg.io`, while `sniff_image_subtype` inspects magic bytes instead of trusting `Content-Type`.
+- **Non-root execution:** The container image creates and runs as user `digest` (`uid 10001`); host bind mounts must be owned by `10001:10001` or the scheduler refuses to start.
+
+</details>
+
+---
+
+## Visual Proof
+
+<div align="center">
+  <img src="docs/screenshot.png" alt="Rendered Games section of the release-digest email showing two-column cards, poster thumbnails, release dates, platforms, popularity ranks, and the Top Pick badge" width="680">
+</div>
+
+*Email rendering sample from `docs/screenshot.png`: two-column light-theme cards with embedded thumbnails, within-category popularity ranks (`#1`–`#10`), and the highlighted `Top Pick` badge.*
+
+---
+
+## Roadmap / FAQ
+
+<details>
+<summary>Why does the container refuse to start if the state directory is not writable?</summary>
+
+`scheduler.py` executes `ensure_state_writable()` before scheduling any work. Without durable state persistence in `STATE_FILE` (`/state/last-run`), a container restart could repeatedly send duplicate monthly emails. Failing fast prevents accidental mail loops.
+
+</details>
+
+<details>
+<summary>Why does first boot not send an email immediately?</summary>
+
+When `STATE_FILE` does not exist and `RUN_ON_START` is unset, `scheduler.py` records the current `YYYY-MM` month and waits for the following month so initial deployment never triggers an unexpected send. Set `RUN_ON_START=1` temporarily for an immediate verification run, then remove it and recreate the container.
+
+</details>
+
+<details>
+<summary>Why does TMDB authentication fail with Invalid API key?</summary>
+
+`fetch_releases.py` passes `TMDB_API_KEY` as the v3 `api_key` query parameter, which expects the 32-character hex API Key rather than the longer TMDB API Read Access Token. When running via Docker `--env-file` or Compose, omit quotation marks around values because Docker passes quotes literally.
+
+</details>
+
+---
+
+## Contributing
+
+1. Fork the repository and create a feature branch (`git checkout -b feat/your-change`).
+2. Verify Python syntax and offline CLI entrypoints (`python3 -m py_compile fetch_releases.py render_digest.py send_digest.py scheduler.py` and `python3 render_digest.py --help`).
+3. Open a pull request describing the change and observed verification output.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).
