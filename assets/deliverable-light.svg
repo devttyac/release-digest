@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 340" width="840" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Release Digest 3-Stage Pipeline (Light Theme)</title>
+  <desc id="desc">Minimalist three-column pipeline showing 01 Collect and Dedupe (RAWG and TMDB v3 feeds, month window clip, anime and title dedupe, Top 10 rank), 02 Render Email (inline CSS table layout, Top Pick #1 badge, zero style-tag Proton and webmail-safe HTML plus plain text), and 03 Embed and Deliver (allowlisted CDN posters as inline cid attachments, STARTTLS SMTP or DRY_RUN=1, and optional archive).</desc>
+  <defs>
+    <clipPath id="col1-clip">
+      <rect x="28" y="62" width="240" height="258" rx="8"/>
+    </clipPath>
+    <clipPath id="col2-clip">
+      <rect x="300" y="62" width="240" height="258" rx="8"/>
+    </clipPath>
+    <clipPath id="col3-clip">
+      <rect x="572" y="62" width="240" height="258" rx="8"/>
+    </clipPath>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace; }
+      .flow { stroke-dasharray: 5 4; animation: pulse 1.6s linear infinite; }
+      @keyframes pulse { to { stroke-dashoffset: -18; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+    </style>
+  </defs>
+
+  <!-- Paper & Ink Light Canvas -->
+  <rect width="840" height="340" fill="#FFFFFF"/>
+
+  <!-- Header Strip -->
+  <text x="28" y="34" class="mono" font-size="11" font-weight="700" letter-spacing="1.4" fill="#111827">RELEASE DIGEST PIPELINE</text>
+  <text x="812" y="34" text-anchor="end" class="mono" font-size="10.5" fill="#4B5563">01 COLLECT  -&gt;  02 RENDER  -&gt;  03 DELIVER</text>
+  <line x1="28" y1="48" x2="812" y2="48" stroke="#E5E7EB" stroke-width="1"/>
+
+  <!-- ==================== COLUMN 01: COLLECT & DEDUPE ==================== -->
+  <g>
+    <rect x="28" y="62" width="240" height="258" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="28" y="62" width="240" height="4" fill="#475569" clip-path="url(#col1-clip)"/>
+
+    <text x="44" y="88" class="mono" font-size="11" font-weight="700" letter-spacing="0.8" fill="#475569">01</text>
+    <!-- Lucide-style filter/layers icon -->
+    <g transform="translate(234, 76)" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2L2 7l10 5 10-5-10-5z" transform="scale(0.72)"/>
+      <path d="M2 12l10 5 10-5" transform="scale(0.72)"/>
+      <path d="M2 17l10 5 10-5" transform="scale(0.72)"/>
+    </g>
+    <text x="44" y="109" class="sans" font-size="15" font-weight="700" fill="#111827">Collect &amp; Dedupe</text>
+    <line x1="44" y1="122" x2="252" y2="122" stroke="#E5E7EB" stroke-width="1"/>
+
+    <!-- Vertical Micro-Flow Spine -->
+    <line x1="52" y1="145" x2="52" y2="259" stroke="#CBD5E1" stroke-width="1.5"/>
+
+    <circle cx="52" cy="145" r="4" fill="#475569" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="68" y="146" class="sans" font-size="12" font-weight="600" fill="#111827">RAWG + TMDB v3 feeds</text>
+    <text x="68" y="159" class="sans" font-size="10" fill="#4B5563">Games, movies, TV &amp; anime</text>
+
+    <circle cx="52" cy="183" r="4" fill="#475569" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="68" y="184" class="sans" font-size="12" font-weight="600" fill="#111827">Month window clip</text>
+    <text x="68" y="197" class="sans" font-size="10" fill="#4B5563">Strict YYYY-MM date filter</text>
+
+    <circle cx="52" cy="221" r="4" fill="#475569" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="68" y="222" class="sans" font-size="12" font-weight="600" fill="#111827">Anime &amp; title dedupe</text>
+    <text x="68" y="235" class="sans" font-size="10" fill="#4B5563">Cross-feed overlap removal</text>
+
+    <circle cx="52" cy="259" r="4" fill="#475569" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="68" y="260" class="sans" font-size="12" font-weight="600" fill="#111827">Top 10 popularity rank</text>
+    <text x="68" y="273" class="sans" font-size="10" fill="#4B5563">Marks #1 Top Pick per section</text>
+
+    <rect x="42" y="286" width="212" height="22" rx="4" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+    <text x="148" y="300.5" text-anchor="middle" class="mono" font-size="9.5" fill="#475569">fetch_releases.py -&gt; digest.json</text>
+  </g>
+
+  <!-- Connector 01 -> 02 -->
+  <line x1="272" y1="191" x2="290" y2="191" class="flow" stroke="#475569" stroke-width="1.75"/>
+  <polygon points="296,191 289,187 289,195" fill="#475569"/>
+
+  <!-- ==================== COLUMN 02: RENDER EMAIL ==================== -->
+  <g>
+    <rect x="300" y="62" width="240" height="258" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="300" y="62" width="240" height="4" fill="#B45309" clip-path="url(#col2-clip)"/>
+
+    <text x="316" y="88" class="mono" font-size="11" font-weight="700" letter-spacing="0.8" fill="#B45309">02</text>
+    <!-- Lucide-style layout/grid icon -->
+    <g transform="translate(506, 76)" fill="none" stroke="#B45309" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="2" width="12" height="12" rx="1.5"/>
+      <line x1="2" y1="6.5" x2="14" y2="6.5"/>
+      <line x1="8" y1="6.5" x2="8" y2="14"/>
+    </g>
+    <text x="316" y="109" class="sans" font-size="15" font-weight="700" fill="#111827">Render Email</text>
+    <line x1="316" y1="122" x2="524" y2="122" stroke="#E5E7EB" stroke-width="1"/>
+
+    <!-- Vertical Micro-Flow Spine -->
+    <line x1="324" y1="145" x2="324" y2="259" stroke="#FDE68A" stroke-width="1.5"/>
+
+    <circle cx="324" cy="145" r="4" fill="#B45309" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="340" y="146" class="sans" font-size="12" font-weight="600" fill="#111827">Inline CSS table layout</text>
+    <text x="340" y="159" class="sans" font-size="10" fill="#4B5563">Zero flexbox or CSS grid</text>
+
+    <circle cx="324" cy="183" r="4" fill="#B45309" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="340" y="184" class="sans" font-size="12" font-weight="600" fill="#111827">Top Pick #1 badge</text>
+    <text x="340" y="197" class="sans" font-size="10" fill="#4B5563">Highlighted card per category</text>
+
+    <circle cx="324" cy="221" r="4" fill="#B45309" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="340" y="222" class="sans" font-size="12" font-weight="600" fill="#111827">Zero &lt;style&gt; HTML</text>
+    <text x="340" y="235" class="sans" font-size="10" fill="#4B5563">Proton &amp; webmail sanitizer-safe</text>
+
+    <circle cx="324" cy="259" r="4" fill="#B45309" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="340" y="260" class="sans" font-size="12" font-weight="600" fill="#111827">Plain-text companion</text>
+    <text x="340" y="273" class="sans" font-size="10" fill="#4B5563">Multipart fallback + word clamp</text>
+
+    <rect x="314" y="286" width="212" height="22" rx="4" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+    <text x="420" y="300.5" text-anchor="middle" class="mono" font-size="9.5" fill="#B45309">render_digest.py -&gt; HTML + text</text>
+  </g>
+
+  <!-- Connector 02 -> 03 -->
+  <line x1="544" y1="191" x2="562" y2="191" class="flow" stroke="#B45309" stroke-width="1.75"/>
+  <polygon points="568,191 561,187 561,195" fill="#B45309"/>
+
+  <!-- ==================== COLUMN 03: EMBED & DELIVER ==================== -->
+  <g>
+    <rect x="572" y="62" width="240" height="258" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="572" y="62" width="240" height="4" fill="#059669" clip-path="url(#col3-clip)"/>
+
+    <text x="588" y="88" class="mono" font-size="11" font-weight="700" letter-spacing="0.8" fill="#047857">03</text>
+    <!-- Lucide-style mail/send icon -->
+    <g transform="translate(778, 76)" fill="none" stroke="#047857" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="1.5" y="3" width="13" height="10" rx="1.5"/>
+      <path d="M2 4l6 4.5L14 4"/>
+    </g>
+    <text x="588" y="109" class="sans" font-size="15" font-weight="700" fill="#111827">Embed &amp; Deliver</text>
+    <line x1="588" y1="122" x2="796" y2="122" stroke="#E5E7EB" stroke-width="1"/>
+
+    <!-- Vertical Micro-Flow Spine -->
+    <line x1="596" y1="145" x2="596" y2="259" stroke="#A7F3D0" stroke-width="1.5"/>
+
+    <circle cx="596" cy="145" r="4" fill="#059669" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="612" y="146" class="sans" font-size="12" font-weight="600" fill="#111827">Allowlisted CDN posters</text>
+    <text x="612" y="159" class="sans" font-size="10" fill="#4B5563">image.tmdb.org · media.rawg.io</text>
+
+    <circle cx="596" cy="183" r="4" fill="#059669" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="612" y="184" class="sans" font-size="12" font-weight="600" fill="#111827">Inline cid: attachments</text>
+    <text x="612" y="197" class="sans" font-size="10" fill="#4B5563">Magic-byte check · zero tracking</text>
+
+    <circle cx="596" cy="221" r="4" fill="#059669" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="612" y="222" class="sans" font-size="12" font-weight="600" fill="#111827">STARTTLS SMTP or DRY_RUN=1</text>
+    <text x="612" y="235" class="sans" font-size="10" fill="#4B5563">Port 587 auth · offline preview</text>
+
+    <circle cx="596" cy="259" r="4" fill="#059669" stroke="#F9FAFB" stroke-width="1.5"/>
+    <text x="612" y="260" class="sans" font-size="12" font-weight="600" fill="#111827">Optional HTML archive</text>
+    <text x="612" y="273" class="sans" font-size="10" fill="#4B5563">Saved monthly copy + state lock</text>
+
+    <rect x="586" y="286" width="212" height="22" rx="4" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+    <text x="692" y="300.5" text-anchor="middle" class="mono" font-size="9.5" fill="#047857">send_digest.py -&gt; inbox / archive</text>
+  </g>
+</svg>
