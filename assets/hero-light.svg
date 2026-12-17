@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="hero-title-light hero-desc-light">
-  <title id="hero-title-light">release-digest architecture hero banner (light theme)</title>
-  <desc id="hero-desc-light">Automated monthly email digest pipeline: Fetch from RAWG and TMDB, Rank with Top Pick selection, Render inline HTML tables, and Deliver via Gmail SMTP with embedded posters.</desc>
+  <title id="hero-title-light">release-digest hero banner (light theme)</title>
+  <desc id="hero-desc-light">Automated monthly entertainment briefing for games, movies, TV, and Japanese anime: collects upcoming releases, curates top 10 picks per category, formats scannable two-column cards, and delivers them to your inbox with embedded posters.</desc>
   <defs>
     <pattern id="grid-light" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="12" cy="12" r="1" fill="#6a6480" fill-opacity="0.16"/>
@@ -21,42 +21,42 @@
 
   <!-- Header -->
   <text x="36" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="700" fill="#17141f">release-digest</text>
-  <text x="36" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#524d66">Monthly games, movies, TV, and anime email digest — zero database, zero inbound ports.</text>
+  <text x="36" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#524d66">Monthly games, movies, TV, and anime picks, delivered straight to your inbox.</text>
 
   <!-- Status Pills (top right) -->
-  <g transform="translate(520, 38)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">
-    <rect x="0" y="0" width="88" height="26" rx="13" fill="#ffffff" stroke="#e4e0ee"/>
+  <g transform="translate(486, 38)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">
+    <rect x="0" y="0" width="102" height="26" rx="13" fill="#ffffff" stroke="#e4e0ee"/>
     <circle cx="14" cy="13" r="3.5" fill="#16a34a"/>
-    <text x="24" y="17" fill="#312c42">uid 10001</text>
+    <text x="24" y="17" fill="#312c42">4 categories</text>
 
-    <rect x="98" y="0" width="88" height="26" rx="13" fill="#ffffff" stroke="#e4e0ee"/>
-    <text x="142" y="17" text-anchor="middle" fill="#312c42">cid: inline</text>
+    <rect x="112" y="0" width="102" height="26" rx="13" fill="#ffffff" stroke="#e4e0ee"/>
+    <text x="163" y="17" text-anchor="middle" fill="#312c42">Monthly email</text>
 
-    <rect x="196" y="0" width="88" height="26" rx="13" fill="#f3f0ff" stroke="#6d4aff"/>
-    <text x="240" y="17" text-anchor="middle" fill="#4f2fd6">GHCR ready</text>
+    <rect x="224" y="0" width="94" height="26" rx="13" fill="#f3f0ff" stroke="#6d4aff"/>
+    <text x="271" y="17" text-anchor="middle" fill="#4f2fd6">Top 10 Picks</text>
   </g>
 
   <!-- Pipeline Cards -->
-  <!-- Card 1: Fetch -->
+  <!-- Card 1: Collect -->
   <g transform="translate(36, 128)">
     <rect width="174" height="132" rx="12" fill="#ffffff" stroke="#e4e0ee"/>
     <rect x="16" y="16" width="32" height="32" rx="8" fill="#f3f0ff" stroke="#e4e0ee"/>
-    <!-- Globe / API icon -->
+    <!-- Globe icon -->
     <g transform="translate(22, 22)" fill="none" stroke="#6d4aff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="10" cy="10" r="8"/>
       <path d="M2 10h16"/>
       <path d="M10 2a12 12 0 0 1 0 16 12 12 0 0 1 0-16z"/>
     </g>
-    <text x="58" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#17141f">1. Fetch</text>
-    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">RAWG games</text>
-    <text x="16" y="91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">TMDB movies, TV,</text>
-    <text x="16" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#6a6480">and Japanese anime</text>
+    <text x="58" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#17141f">1. Collect</text>
+    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Games, movies, TV,</text>
+    <text x="16" y="91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">and Japanese anime</text>
+    <text x="16" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#59536e">releasing this month</text>
   </g>
 
   <!-- Arrow 1 -->
   <path d="M216 194h14m-5-5 5 5-5 5" fill="none" stroke="#8a849e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Card 2: Rank -->
+  <!-- Card 2: Curate -->
   <g transform="translate(234, 128)">
     <rect width="174" height="132" rx="12" fill="#ffffff" stroke="#e4e0ee"/>
     <rect x="16" y="16" width="32" height="32" rx="8" fill="#eff6ff" stroke="#dbeafe"/>
@@ -66,29 +66,29 @@
       <path d="M6 10h8"/>
       <path d="M9 15h2"/>
     </g>
-    <text x="58" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#17141f">2. Rank</text>
-    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Local date clip</text>
-    <text x="16" y="91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Dedupe + cap 10</text>
-    <text x="16" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#6a6480">Top Pick guaranteed</text>
+    <text x="58" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#17141f">2. Curate</text>
+    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Sorted newest-first</text>
+    <text x="16" y="91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Top 10 per category</text>
+    <text x="16" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#59536e">Top Pick highlighted</text>
   </g>
 
   <!-- Arrow 2 -->
   <path d="M414 194h14m-5-5 5 5-5 5" fill="none" stroke="#8a849e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Card 3: Render -->
+  <!-- Card 3: Format -->
   <g transform="translate(432, 128)">
     <rect width="174" height="132" rx="12" fill="#ffffff" stroke="#e4e0ee"/>
     <rect x="16" y="16" width="32" height="32" rx="8" fill="#f0fdf4" stroke="#dcfce7"/>
-    <!-- Layout / Table icon -->
+    <!-- Layout / Card icon -->
     <g transform="translate(22, 22)" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <rect x="2" y="3" width="16" height="14" rx="2"/>
       <path d="M2 8h16"/>
       <path d="M10 8v9"/>
     </g>
-    <text x="58" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#17141f">3. Render</text>
-    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Inline-styled HTML</text>
-    <text x="16" y="91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Two-column tables</text>
-    <text x="16" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#6a6480">Zero &lt;style&gt; blocks</text>
+    <text x="58" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#17141f">3. Format</text>
+    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Clean 2-column cards</text>
+    <text x="16" y="91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Short, scannable blurbs</text>
+    <text x="16" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#59536e">Clean in any email app</text>
   </g>
 
   <!-- Arrow 3 -->
@@ -98,14 +98,14 @@
   <g transform="translate(630, 128)">
     <rect width="174" height="132" rx="12" fill="#f3f0ff" stroke="#6d4aff"/>
     <rect x="16" y="16" width="32" height="32" rx="8" fill="#6d4aff"/>
-    <!-- Mail / Shield icon -->
+    <!-- Mail icon -->
     <g transform="translate(22, 22)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <rect x="2" y="4" width="16" height="12" rx="2"/>
       <path d="m2 6 8 5 8-5"/>
     </g>
     <text x="58" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#17141f">4. Deliver</text>
-    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Allowlisted CDN fetch</text>
-    <text x="16" y="91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Inline cid: posters</text>
-    <text x="16" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#4f2fd6">Gmail STARTTLS SMTP</text>
+    <text x="16" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Embedded cover art</text>
+    <text x="16" y="91" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#312c42">Sent to your inbox</text>
+    <text x="16" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#4f2fd6">Automated monthly run</text>
   </g>
 </svg>
